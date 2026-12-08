@@ -10,7 +10,8 @@ module EnumMachine
 
         define_method(:machine) { machine }
         define_method(:enum_values) { enum_values }
-        private :enum_values, :machine
+        define_method(:enum_aliases) { aliases }
+        private :enum_values, :enum_aliases, :machine
 
         def inspect
           "#<EnumMachine \"#{self}\">"
@@ -58,13 +59,16 @@ module EnumMachine
 
           method_name.end_with?("?") &&
             method_name.include?("__") &&
-            (method_name.delete_suffix("?").split("__") - enum_values).empty?
+            (method_name.delete_suffix("?").split("__") - enum_values - enum_aliases.keys).empty?
         end
 
         def method_missing(method_name)
           return super unless respond_to_missing?(method_name)
 
-          m_enums = method_name.name.delete_suffix("?").split("__")
+          m_enums =
+            method_name.name.delete_suffix("?").split("__").flat_map do |name|
+              enum_aliases.key?(name) ? machine.fetch_alias(name) : name
+            end
           self.class.define_method(method_name) { m_enums.include?(self) }
           send(method_name)
         end

@@ -92,6 +92,21 @@ RSpec.describe "DriverActiveRecord", :ar do
     expect(model::STATE.forming).to eq %w[created approved]
   end
 
+  it "combines aliases with enum values in multiple values check" do
+    expect(model.new(state: "created").state.forming__activated?).to be true
+    expect(model.new(state: "activated").state.forming__activated?).to be true
+    expect(model.new(state: "activated").state.activated__forming?).to be true
+    expect(model.new(state: "cancelled").state.forming__activated?).to be false
+
+    expect(model.new(state: "approved").state.forming__pending?).to be true
+    expect(model.new(state: "activated").state.forming__pending?).to be false
+
+    state = model.new(state: "created").state
+    expect(state.respond_to?(:forming__activated?)).to be true
+    expect(state.respond_to?(:unknown__activated?)).to be false
+    expect { state.unknown__activated? }.to raise_error(NoMethodError)
+  end
+
   it "coerces states type" do
     state_enum = model.new(state: "created").state
     expect(model.new(message: state_enum).message).to eq "created"
