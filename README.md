@@ -105,6 +105,9 @@ Product::STATE.forming # => %w[created approved]
 
 product = Product.new(state: "created")
 product.state.forming? # => true
+
+# aliases can be combined with enum values (and other aliases) when checking multiple values
+product.state.forming__published? # => true
 ```
 
 ### Value decorator
