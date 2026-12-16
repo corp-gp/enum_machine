@@ -109,6 +109,84 @@ RSpec.describe "DriverActiveRecord", :ar do
       m = model_with_decorator.find_by(state: "choice")
       expect(m.state.am_i_choice?).to be(true)
     end
+
+    describe "record context" do
+      let(:record_decorator) do
+        Module.new do
+          def owner_record
+            record
+          end
+        end
+      end
+
+      let(:model_with_record_decorator) do
+        value_decorator = record_decorator
+        Class.new(TestModel) do
+          enum_machine :state, %w[choice in_delivery], value_decorator: value_decorator
+        end
+      end
+
+      it "returns owner record inside value_decorator in ActiveRecord model" do
+        m = model_with_record_decorator.new(state: "choice")
+
+        expect(m.state.owner_record).to equal(m)
+      end
+
+      it "returns owner record inside value_decorator via enum_decorator from ActiveRecord model" do
+        source_model = model_with_record_decorator
+        plain_class =
+          Class.new do
+            include source_model::STATE.enum_decorator
+
+            attr_accessor :state
+          end
+        ar_class =
+          Class.new(TestModel) do
+            include source_model::STATE.enum_decorator
+          end
+
+        plain_item = plain_class.new
+        plain_item.state = "choice"
+        ar_item = ar_class.new(state: "choice")
+
+        expect(plain_item.state.owner_record).to equal(plain_item)
+        expect(ar_item.state.owner_record).to equal(ar_item)
+      end
+
+      it "forwards value_decorator when including EnumMachine[...] in ActiveRecord model" do
+        value_decorator = record_decorator
+        included_model =
+          Class.new(TestModel) do
+            include EnumMachine[state: { enum: %w[choice in_delivery], value_decorator: value_decorator }]
+          end
+
+        m = included_model.new(state: "choice")
+
+        expect(m.state.owner_record).to equal(m)
+      end
+
+      it "binds dup and clone ActiveRecord objects to themselves without affecting original" do
+        m = model_with_record_decorator.new(state: "choice")
+        m.state
+        m_dup = m.dup
+        m_clone = m.clone
+
+        expect(m_dup.state.owner_record).to equal(m_dup)
+        expect(m_clone.state.owner_record).to equal(m_clone)
+        expect(m.state.owner_record).to equal(m)
+      end
+
+      it "binds unmarshaled ActiveRecord object to itself even if getter was called before dump" do
+        stub_const("TestModelRecordSerialize", model_with_record_decorator)
+        m = TestModelRecordSerialize.create!(state: "choice")
+        m.state
+
+        unserialized_m = Marshal.load(Marshal.dump(m))
+
+        expect(unserialized_m.state.owner_record).to equal(unserialized_m)
+        expect(unserialized_m.state).to be_frozen
+      end
+    end
   end
 
   describe("#enum_decorator") do
@@ -199,7 +277,7 @@ RSpec.describe "DriverActiveRecord", :ar do
     unserialized_m = Marshal.load(Marshal.dump(m))
 
     expect(unserialized_m.state).to be_frozen
-    expect(unserialized_m.state.parent).to equal(unserialized_m)
+    expect(unserialized_m.state).to be_choice
   end
 
   it "serialize value" do

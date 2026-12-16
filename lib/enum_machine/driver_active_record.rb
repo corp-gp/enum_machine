@@ -54,9 +54,7 @@ module EnumMachine
         #   return unless enum_value
         #
         #   if @__enum_value_state != enum_value || !@__enum_value_state.frozen?
-        #     @__enum_value_state = self.class::STATE.value_attribute_mapping[enum_value].dup
-        #     @__enum_value_state.parent = self
-        #     @__enum_value_state.freeze
+        #     @__enum_value_state = EnumMachine::BuildValueClass.bind_record(self.class::STATE.value_attribute_mapping[enum_value], self)
         #   end
         #
         #   @__enum_value_state
@@ -84,9 +82,7 @@ module EnumMachine
           return unless enum_value
 
           if @__enum_value_#{attr} != enum_value || !@__enum_value_#{attr}.frozen?
-            @__enum_value_#{attr} = self.class::#{enum_const_name}.value_attribute_mapping[enum_value].dup
-            @__enum_value_#{attr}.parent = self
-            @__enum_value_#{attr}.freeze
+            @__enum_value_#{attr} = EnumMachine::BuildValueClass.bind_record(self.class::#{enum_const_name}.value_attribute_mapping[enum_value], self)
           end
 
           @__enum_value_#{attr}

@@ -2,6 +2,12 @@
 
 module EnumMachine
   module BuildValueClass
+    def self.bind_record(value, record)
+      bound = value.dup
+      bound.instance_variable_set(:@__enum_record, record)
+      bound.freeze
+    end
+
     def self.call(enum_values:, i18n_scope:, value_decorator:, machine: nil)
       aliases = machine&.instance_variable_get(:@aliases) || {}
 
@@ -11,6 +17,12 @@ module EnumMachine
         define_method(:machine) { machine }
         define_method(:enum_values) { enum_values }
         private :enum_values, :machine
+
+        private def record
+          return @__enum_record if defined?(@__enum_record) && @__enum_record
+
+          raise EnumMachine::Error, "Enum value #{inspect} is not bound to a record"
+        end
 
         def inspect
           "#<EnumMachine \"#{self}\">"

@@ -151,6 +151,76 @@ RSpec.describe "DriverSimpleClass" do
 
       expect(decorated_item.state.am_i_choice?).to be(true)
     end
+
+    describe "record context" do
+      let(:record_decorator) do
+        Module.new do
+          def owner_record
+            record
+          end
+        end
+      end
+
+      let(:klass_with_record_decorator) do
+        value_decorator = record_decorator
+        Class.new do
+          attr_accessor :state
+
+          def initialize(state)
+            @state = state
+          end
+
+          include EnumMachine[state: { enum: %w[choice in_delivery lost], value_decorator: value_decorator }]
+        end
+      end
+
+      it "returns owner record inside value_decorator in plain class" do
+        obj = klass_with_record_decorator.new("choice")
+
+        expect(obj.state.owner_record).to equal(obj)
+      end
+
+      it "returns owner record inside value_decorator via enum_decorator from plain class" do
+        source_class = klass_with_record_decorator
+        decorated_class =
+          Class.new do
+            include source_class::STATE.enum_decorator
+
+            attr_accessor :state
+          end
+
+        decorated_item = decorated_class.new
+        decorated_item.state = "choice"
+
+        expect(decorated_item.state.owner_record).to equal(decorated_item)
+      end
+
+      it "binds dup and clone plain class objects to themselves without affecting original" do
+        obj = klass_with_record_decorator.new("choice")
+        obj.state
+        obj_dup = obj.dup
+        obj_clone = obj.clone
+
+        expect(obj_dup.state.owner_record).to equal(obj_dup)
+        expect(obj_clone.state.owner_record).to equal(obj_clone)
+        expect(obj.state.owner_record).to equal(obj)
+      end
+
+      it "binds unmarshaled plain class object to itself even if getter was called before dump" do
+        stub_const("PlainClassRecordSerialize", klass_with_record_decorator)
+        obj = PlainClassRecordSerialize.new("choice")
+        obj.state
+
+        unserialized_obj = Marshal.load(Marshal.dump(obj))
+
+        expect(unserialized_obj.state.owner_record).to equal(unserialized_obj)
+        expect(unserialized_obj.state).to be_frozen
+      end
+    end
+  end
+
+  it "caches frozen enum value per instance" do
+    expect(item.state).to equal(item.state)
   end
 
   it "serialize class" do
