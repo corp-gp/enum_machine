@@ -53,10 +53,8 @@ module EnumMachine
         #   enum_value = @__enum_machine_state_forced_value || super()
         #   return unless enum_value
         #
-        #   unless @__enum_value_state == enum_value
-        #     @__enum_value_state = self.class::STATE.value_attribute_mapping[enum_value].dup
-        #     @__enum_value_state.parent = self
-        #     @__enum_value_state.freeze
+        #   if @__enum_value_state != enum_value || !@__enum_value_state.frozen?
+        #     @__enum_value_state = EnumMachine::BuildValueClass.bind_record(self.class::STATE.value_attribute_mapping[enum_value], self)
         #   end
         #
         #   @__enum_value_state
@@ -73,15 +71,18 @@ module EnumMachine
         #   @__enum_value_state = nil
         #   super
         # end
+        #
+        # def initialize_clone(other, ...)
+        #   @__enum_value_state = nil
+        #   super
+        # end
 
         def #{attr}
           enum_value = @__enum_machine_#{attr}_forced_value || super()
           return unless enum_value
 
-          unless @__enum_value_#{attr} == enum_value
-            @__enum_value_#{attr} = self.class::#{enum_const_name}.value_attribute_mapping[enum_value].dup
-            @__enum_value_#{attr}.parent = self
-            @__enum_value_#{attr}.freeze
+          if @__enum_value_#{attr} != enum_value || !@__enum_value_#{attr}.frozen?
+            @__enum_value_#{attr} = EnumMachine::BuildValueClass.bind_record(self.class::#{enum_const_name}.value_attribute_mapping[enum_value], self)
           end
 
           @__enum_value_#{attr}
@@ -95,6 +96,11 @@ module EnumMachine
         end
 
         def initialize_dup(other)
+          @__enum_value_#{attr} = nil
+          super
+        end
+
+        def initialize_clone(other, ...)
           @__enum_value_#{attr} = nil
           super
         end

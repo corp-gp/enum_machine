@@ -184,14 +184,25 @@ RSpec.describe "DriverActiveRecord", :ar do
 
   it "dup AR object not linked with original" do
     m = model.create(state: "created", color: "green")
-    m.state # init parent
+    m.state # init cached enum value
     m_dup = m.dup
-
-    expect(m_dup.state.parent).to eq m_dup
 
     m_dup.skip_state_transitions { m_dup.state.to_approved! }
 
     expect(m.state).to eq "created"
     expect(m_dup.state).to eq "approved"
+  end
+
+  it "clone AR object not linked with original" do
+    m = model.create(state: "created", color: "green")
+    m.state # init cached enum value
+    m_clone = m.clone
+
+    expect(m_clone.state.send(:record)).to equal(m_clone)
+    expect(m.state.send(:record)).to equal(m)
+  end
+
+  it "raises EnumMachine::Error when calling to_*! on enum constant" do
+    expect { model::STATE::CREATED.to_approved! }.to raise_error(EnumMachine::Error)
   end
 end

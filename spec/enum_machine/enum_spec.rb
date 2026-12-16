@@ -70,5 +70,41 @@ RSpec.describe EnumMachine, ".enum" do
       expect(record.color.hex).to eq "#ff0000"
       expect(DecoratedModel::COLOR::RED).to eq "red"
     end
+
+    describe "record context" do
+      let(:record_decorator) do
+        Module.new do
+          def owner_record
+            record
+          end
+        end
+      end
+
+      before(:each) do
+        stub_const("ColorWithRecord", described_class.enum(%w[red green], value_decorator: record_decorator))
+      end
+
+      it "returns owner record via enum_decorator from standalone EnumMachine.enum", :ar do
+        plain_class =
+          Class.new do
+            include ColorWithRecord.enum_decorator
+
+            attr_accessor :color_with_record
+          end
+        ar_class =
+          Class.new(TestModel) do
+            include ColorWithRecord.enum_decorator
+
+            alias_method :color_with_record, :color
+          end
+
+        plain_item = plain_class.new
+        plain_item.color_with_record = "red"
+        ar_item = ar_class.new(color: "red")
+
+        expect(plain_item.color_with_record.owner_record).to equal(plain_item)
+        expect(ar_item.color_with_record.owner_record).to equal(ar_item)
+      end
+    end
   end
 end

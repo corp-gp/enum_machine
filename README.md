@@ -111,7 +111,7 @@ product.state.forming? # => true
 
 ### Value decorator
 
-You can extend value object with decorator
+You can extend value object with decorator. Inside decorator methods, the private `record` method returns the owner object (ActiveRecord model, plain Ruby class, or a class with `enum_decorator`). Calling `record` on an unbound enum value (such as a constant, `[]` lookup, `values` element, or standalone `EnumMachine.enum`) raises `EnumMachine::Error`.
 
 ```ruby
 # Value classes nested from base class
@@ -122,10 +122,14 @@ module ColorDecorator
     when Product::COLOR::GREEN then "#00ff00"
     end
   end
+
+  def label
+    "#{record.name}: #{self}"
+  end
 end
 
 class Product
-  attr_accessor :color
+  attr_accessor :name, :color
 
   include EnumMachine[color: {
     enum:            %w[red green],
@@ -134,8 +138,10 @@ class Product
 end
 
 product = Product.new
+product.name = "Apple"
 product.color = "red"
 product.color.hex # => "#ff0000"
+product.color.label # => "Apple: red"
 ```
 
 ### Transitions
