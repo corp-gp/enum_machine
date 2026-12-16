@@ -73,6 +73,11 @@ module EnumMachine
         #   @__enum_value_state = nil
         #   super
         # end
+        #
+        # def initialize_clone(other, ...)
+        #   @__enum_value_state = nil
+        #   super
+        # end
 
         def #{attr}
           enum_value = @__enum_machine_#{attr}_forced_value || super()
@@ -95,6 +100,11 @@ module EnumMachine
         end
 
         def initialize_dup(other)
+          @__enum_value_#{attr} = nil
+          super
+        end
+
+        def initialize_clone(other, ...)
           @__enum_value_#{attr} = nil
           super
         end
