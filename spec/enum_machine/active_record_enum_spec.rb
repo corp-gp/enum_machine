@@ -191,6 +191,17 @@ RSpec.describe "DriverActiveRecord", :ar do
     expect(unserialized_m.color.red?).to be(false)
   end
 
+  it "keeps cached enum value frozen after Marshal.load" do
+    stub_const("TestModelSerializeCached", model)
+    m = TestModelSerializeCached.create(state: "choice")
+    m.state # init cached enum value
+
+    unserialized_m = Marshal.load(Marshal.dump(m))
+
+    expect(unserialized_m.state).to be_frozen
+    expect(unserialized_m.state.parent).to equal(unserialized_m)
+  end
+
   it "serialize value" do
     Object.const_set(:TestModelSerialize, model)
     value = TestModelSerialize::STATE["choice"]

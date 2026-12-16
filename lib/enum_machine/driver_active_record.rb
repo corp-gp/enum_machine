@@ -53,7 +53,7 @@ module EnumMachine
         #   enum_value = @__enum_machine_state_forced_value || super()
         #   return unless enum_value
         #
-        #   unless @__enum_value_state == enum_value
+        #   if @__enum_value_state != enum_value || !@__enum_value_state.frozen?
         #     @__enum_value_state = self.class::STATE.value_attribute_mapping[enum_value].dup
         #     @__enum_value_state.parent = self
         #     @__enum_value_state.freeze
@@ -83,7 +83,7 @@ module EnumMachine
           enum_value = @__enum_machine_#{attr}_forced_value || super()
           return unless enum_value
 
-          unless @__enum_value_#{attr} == enum_value
+          if @__enum_value_#{attr} != enum_value || !@__enum_value_#{attr}.frozen?
             @__enum_value_#{attr} = self.class::#{enum_const_name}.value_attribute_mapping[enum_value].dup
             @__enum_value_#{attr}.parent = self
             @__enum_value_#{attr}.freeze
