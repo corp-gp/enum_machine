@@ -54,3 +54,7 @@ if defined?(ActiveSupport.on_load)
     extend EnumMachine::DriverActiveRecord
   end
 end
+
+# Deprecation check runs in Railtie (config.after_initialize) rather than on_load(:active_record)
+# to avoid ambiguity from hook and config load order (e.g. config.load_defaults and initializers).
+require_relative "enum_machine/railtie" if defined?(Rails::Railtie)
