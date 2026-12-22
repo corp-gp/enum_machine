@@ -109,6 +109,17 @@ RSpec.describe "DriverActiveRecord", :ar do
       m = model_with_decorator.find_by(state: "choice")
       expect(m.state.am_i_choice?).to be(true)
     end
+
+    it "forwards value_decorator when including EnumMachine[...] in ActiveRecord model" do
+      value_decorator = decorator
+      included_model =
+        Class.new(TestModel) do
+          include EnumMachine[state: { enum: %w[choice in_delivery], value_decorator: value_decorator }]
+        end
+
+      expect(included_model.new(state: "choice").state.am_i_choice?).to be(true)
+      expect(included_model.new(state: "in_delivery").state.am_i_choice?).to be(false)
+    end
   end
 
   describe("#enum_decorator") do
