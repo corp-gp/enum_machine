@@ -16,7 +16,7 @@ module EnumMachine
             value_decorator = params.fetch(:value_decorator, nil)
 
             if defined?(ActiveRecord) && klass <= ActiveRecord::Base
-              klass.enum_machine(attr, enum_values, i18n_scope: i18n_scope)
+              klass.enum_machine(attr, enum_values, i18n_scope: i18n_scope, value_decorator: value_decorator)
             else
               enum_class = EnumMachine.enum(enum_values, i18n_scope: i18n_scope, value_decorator: value_decorator)
               enum_decorator = BuildEnumClass.build_enum_decorator(enum_class, attr)
