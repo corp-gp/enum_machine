@@ -11,13 +11,9 @@ module EnumMachine
         define_singleton_method(:machine) { machine } if machine
         define_singleton_method(:values) { enum_values.map { value_class.new(_1).freeze } }
 
-        value_attribute_mapping = values.to_h { [_1.to_s, _1] }
+        value_attribute_mapping = values.to_h { [_1.to_s, _1] }.freeze
         define_singleton_method(:value_attribute_mapping) { value_attribute_mapping }
-        define_singleton_method(:[]) do |enum_value|
-          key = enum_value.to_s
-          # Check for key existence because `[]` will call `default_proc`, and we don’t want that
-          value_attribute_mapping[key] if value_attribute_mapping.key?(key)
-        end
+        define_singleton_method(:[]) { |enum_value| value_attribute_mapping[enum_value.to_s] }
 
         define_singleton_method(:enum_decorator) do
           @enum_decorator ||= BuildEnumClass.build_enum_decorator(self, Inflector.underscore(Inflector.demodulize(name)))
