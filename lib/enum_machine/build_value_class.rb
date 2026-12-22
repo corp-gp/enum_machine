@@ -12,6 +12,17 @@ module EnumMachine
         define_method(:enum_values) { enum_values }
         private :enum_values, :machine
 
+        def marshal_dump
+          [to_s, @parent]
+        end
+
+        def marshal_load(data)
+          dump_str, parent = data
+          replace(dump_str)
+          @parent = parent if parent
+          freeze
+        end
+
         def inspect
           "#<EnumMachine \"#{self}\">"
         end
