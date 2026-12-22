@@ -229,6 +229,17 @@ RSpec.describe "DriverActiveRecord", :ar do
 
     expect(value_after_serialize).to eq(value)
     expect(value_after_serialize.choice?).to be(true)
+    expect(value_after_serialize).to be_frozen
+  end
+
+  it "keeps bound enum value frozen and preserves parent after Marshal.load" do
+    stub_const("TestModelSerializeValue", model)
+    m = TestModelSerializeValue.create(state: "choice")
+    value_after_serialize = Marshal.load(Marshal.dump(m.state))
+
+    expect(value_after_serialize).to eq("choice")
+    expect(value_after_serialize).to be_frozen
+    expect(value_after_serialize.parent).to eq(m)
   end
 
   it "returns state value by []" do

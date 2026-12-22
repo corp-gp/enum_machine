@@ -168,5 +168,6 @@ RSpec.describe "DriverSimpleClass" do
 
     expect(value_after_serialize).to eq(value)
     expect(value_after_serialize.choice?).to be(true)
+    expect(value_after_serialize).to be_frozen
   end
 end
