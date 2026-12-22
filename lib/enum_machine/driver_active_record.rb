@@ -49,7 +49,7 @@ module EnumMachine
         #
         #   unless @__enum_value_state == enum_value
         #     @__enum_value_state =
-        #       self.class::STATE.value_attribute_mapping[enum_value]&.dup ||
+        #       self.class::STATE.value_attribute_mapping[enum_value].dup ||
         #       self.class::STATE::VALUE_CLASS.new(enum_value)
         #     @__enum_value_state.parent = self
         #     @__enum_value_state.freeze
@@ -81,7 +81,7 @@ module EnumMachine
 
           unless @__enum_value_#{attr} == enum_value
             @__enum_value_#{attr} =
-              self.class::#{enum_const_name}.value_attribute_mapping[enum_value]&.dup ||
+              self.class::#{enum_const_name}.value_attribute_mapping[enum_value].dup ||
               self.class::#{enum_const_name}::VALUE_CLASS.new(enum_value)
             @__enum_value_#{attr}.parent = self
             @__enum_value_#{attr}.freeze
