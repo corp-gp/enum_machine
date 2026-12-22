@@ -8,15 +8,6 @@ module EnumMachine
   #   Product::STATE.dry_type                     # any value of the enum
   #   Product::STATE.dry_type(only: %w[created])  # subset
   #   Product::STATE.dry_type(except: "created")
-  #
-  # Or as a builder in your types module:
-  #
-  #   module Types
-  #     include Dry::Types()
-  #     extend EnumMachine::DryTypes
-  #   end
-  #
-  #   Types.Enum(Product::STATE, only: %w[created])
   module DryTypes
     # A strict string type: a known string is coerced to the enum value (with predicates, human_name, decorator),
     # anything outside of the allowed values raises Dry::Types::ConstraintError.
@@ -37,9 +28,5 @@ module EnumMachine
       end
     end
     private_class_method :fetch_values
-
-    def Enum(enum_class, only: nil, except: nil) # rubocop:disable Naming/MethodName
-      DryTypes.build(enum_class, only: only, except: except)
-    end
   end
 end

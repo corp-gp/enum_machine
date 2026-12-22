@@ -61,19 +61,4 @@ RSpec.describe EnumMachine::DryTypes do
       expect(klass::STATE.dry_type["in_delivery"]).to be_in_delivery
     end
   end
-
-  describe "#Enum" do
-    let(:types) do
-      Module.new do
-        include Dry::Types()
-        extend EnumMachine::DryTypes
-      end
-    end
-
-    it "builds the same type" do
-      expect(types.Enum(state)["approved"]).to be_approved
-      expect { types.Enum(state, only: "created")["approved"] }.to raise_error(Dry::Types::ConstraintError)
-      expect { types.Enum(state, except: "created")["created"] }.to raise_error(Dry::Types::ConstraintError)
-    end
-  end
 end

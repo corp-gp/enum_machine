@@ -338,17 +338,6 @@ Product::COLOR.dry_type(except: "yellow")
 Product::COLOR.dry_type.optional
 ```
 
-If you prefer builders in your types module:
-
-```ruby
-module Types
-  include Dry::Types()
-  extend EnumMachine::DryTypes
-end
-
-Types.Enum(Product::COLOR, only: %w[red green])
-```
-
 ## Benchmarks
 [test/performance.rb](../master/test/performance.rb)
 
