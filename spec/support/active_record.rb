@@ -2,6 +2,8 @@
 
 require "active_record"
 
+ActiveRecord.marshalling_format_version = 7.1 if ActiveRecord.respond_to?(:marshalling_format_version)
+
 ActiveRecord::Base.establish_connection(adapter: "sqlite3", database: ":memory:")
 ActiveRecord::Migration.verbose = false
 
