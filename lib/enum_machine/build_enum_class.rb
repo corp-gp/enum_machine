@@ -9,7 +9,8 @@ module EnumMachine
         const_set(:VALUE_CLASS, value_class)
 
         define_singleton_method(:machine) { machine } if machine
-        define_singleton_method(:values) { enum_values.map { value_class.new(_1).freeze } }
+        values = enum_values.map { value_class.new(_1).freeze }.freeze
+        define_singleton_method(:values) { values }
 
         value_attribute_mapping = values.to_h { [_1.to_s, _1] }.freeze
         define_singleton_method(:value_attribute_mapping) { value_attribute_mapping }
