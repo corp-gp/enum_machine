@@ -111,7 +111,7 @@ product.state.forming? # => true
 
 ### Value decorator
 
-You can extend value object with decorator
+You can extend value object with decorator. Inside decorator methods, the `record` method returns the owner object (ActiveRecord model, plain Ruby class, or a class with `enum_decorator`).
 
 ```ruby
 # Value classes nested from base class
@@ -122,10 +122,14 @@ module ColorDecorator
     when Product::COLOR::GREEN then "#00ff00"
     end
   end
+
+  def label
+    "#{self} #{record.name}"
+  end
 end
 
 class Product
-  attr_accessor :color
+  attr_accessor :name, :color
 
   include EnumMachine[color: {
     enum:            %w[red green],
@@ -134,8 +138,10 @@ class Product
 end
 
 product = Product.new
+product.name = "apple"
 product.color = "red"
 product.color.hex # => "#ff0000"
+product.color.label # => "red apple"
 ```
 
 ### Transitions

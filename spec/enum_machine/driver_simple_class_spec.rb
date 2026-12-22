@@ -14,13 +14,18 @@ module ValueDecorator
   def am_i_choice?
     self == "choice"
   end
+
+  def label
+    "#{self} #{record.name}"
+  end
 end
 
 class TestClassWithDecorator
-  attr_accessor :state
+  attr_accessor :state, :name
 
-  def initialize(state)
+  def initialize(state, name = nil)
     @state = state
+    @name = name
   end
 
   include EnumMachine[state: { enum: %w[choice in_delivery lost], value_decorator: ValueDecorator }]
@@ -150,6 +155,16 @@ RSpec.describe "DriverSimpleClass" do
       decorated_item.state = "choice"
 
       expect(decorated_item.state.am_i_choice?).to be(true)
+    end
+
+    it "exposes record inside value_decorator" do
+      obj = TestClassWithDecorator.new("choice", "order")
+      expect(obj.state.label).to eq("choice order")
+
+      obj_dup = obj.dup
+      obj_dup.name = "copy"
+      expect(obj_dup.state.label).to eq("choice copy")
+      expect(obj.state.label).to eq("choice order")
     end
   end
 

@@ -22,6 +22,7 @@ RSpec.describe EnumMachine, ".enum" do
   it { expect(color["blue"]).to be_nil }
   it { expect(color[:blue]).to be_nil }
   it { expect(color::RED.hex).to eq "#ff0000" }
+  it { expect { color::RED.record }.to raise_error(EnumMachine::Error) }
   it { expect(color::RED.human_name).to eq "Красный" }
   it { expect(color.human_name_for("red")).to eq "Красный" }
   it { expect(color.values_for_form).to eq [%w[Красный red], %w[green green]] }
@@ -55,6 +56,7 @@ RSpec.describe EnumMachine, ".enum" do
       expect(item.color).to be_red
       expect(item.color).not_to be_green
       expect(item.color.hex).to eq "#ff0000"
+      expect(item.color.record).to equal(item)
       expect(item.color.human_name).to eq "Красный"
       expect(DecoratedClass::COLOR::RED).to eq "red"
     end
@@ -70,6 +72,7 @@ RSpec.describe EnumMachine, ".enum" do
       record = DecoratedModel.create!(color: "red")
       expect(record.color).to be_red
       expect(record.color.hex).to eq "#ff0000"
+      expect(record.color.record).to equal(record)
       expect(DecoratedModel::COLOR::RED).to eq "red"
     end
   end

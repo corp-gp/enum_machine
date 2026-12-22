@@ -12,14 +12,22 @@ module EnumMachine
         define_method(:enum_values) { enum_values }
         private :enum_values, :machine
 
+        attr_writer :record
+
+        def record
+          return @record if @record
+
+          raise EnumMachine::Error, "Enum value #{inspect} is not bound to a record"
+        end
+
         def marshal_dump
-          [to_s, @parent]
+          [to_s, @record]
         end
 
         def marshal_load(data)
-          dump_str, parent = data
+          dump_str, record = data
           replace(dump_str)
-          @parent = parent if parent
+          @record = record if record
           freeze
         end
 
