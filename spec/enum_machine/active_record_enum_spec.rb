@@ -35,6 +35,15 @@ RSpec.describe "DriverActiveRecord", :ar do
     expect { m.color.wrong? }.to raise_error(NoMethodError)
   end
 
+  it "does not pollute enum [] lookup or value_attribute_mapping after reading custom value" do
+    m = model.new(color: "wrong")
+
+    expect(m.color).to eq("wrong")
+    expect(model::COLOR["wrong"]).to be_nil
+    expect(model::COLOR.value_attribute_mapping).to be_frozen
+    expect(model::COLOR.value_attribute_mapping.key?("wrong")).to be(false)
+  end
+
   it "test I18n" do
     I18n.load_path = Dir["#{File.expand_path('spec/locales')}/*.yml"]
     I18n.default_locale = :ru

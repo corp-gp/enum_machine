@@ -16,12 +16,6 @@ module EnumMachine
 
       value_class.extend(AttributePersistenceMethods[attr, enum_values])
 
-      # default_proc for working with custom values not defined in enum list but may exists in db
-      enum_class.value_attribute_mapping.default_proc =
-        proc do |hash, enum_value|
-          hash[enum_value] = value_class.new(enum_value).freeze
-        end
-
       if machine.transitions?
         klass.class_eval <<-RUBY, __FILE__, __LINE__ + 1 # rubocop:disable Style/DocumentDynamicEvalDefinition
           before_save :__enum_machine_#{attr}_before_save
@@ -54,7 +48,9 @@ module EnumMachine
         #   return unless enum_value
         #
         #   unless @__enum_value_state == enum_value
-        #     @__enum_value_state = self.class::STATE.value_attribute_mapping[enum_value].dup
+        #     @__enum_value_state =
+        #       self.class::STATE.value_attribute_mapping[enum_value]&.dup ||
+        #       self.class::STATE::VALUE_CLASS.new(enum_value)
         #     @__enum_value_state.parent = self
         #     @__enum_value_state.freeze
         #   end
@@ -84,7 +80,9 @@ module EnumMachine
           return unless enum_value
 
           unless @__enum_value_#{attr} == enum_value
-            @__enum_value_#{attr} = self.class::#{enum_const_name}.value_attribute_mapping[enum_value].dup
+            @__enum_value_#{attr} =
+              self.class::#{enum_const_name}.value_attribute_mapping[enum_value]&.dup ||
+              self.class::#{enum_const_name}::VALUE_CLASS.new(enum_value)
             @__enum_value_#{attr}.parent = self
             @__enum_value_#{attr}.freeze
           end
