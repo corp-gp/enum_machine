@@ -16,6 +16,13 @@ module EnumMachine
 
       value_class.extend(AttributePersistenceMethods[attr, enum_values])
 
+      # fallback for working with custom values not defined in enum list but may exist in db
+      enum_class.define_singleton_method(:bind_value) do |enum_value, parent|
+        value = value_attribute_mapping[enum_value].dup || value_class.new(enum_value)
+        value.parent = parent
+        value.freeze
+      end
+
       if machine.transitions?
         klass.class_eval <<-RUBY, __FILE__, __LINE__ + 1 # rubocop:disable Style/DocumentDynamicEvalDefinition
           before_save :__enum_machine_#{attr}_before_save
@@ -47,15 +54,9 @@ module EnumMachine
         #   enum_value = @__enum_machine_state_forced_value || super()
         #   return unless enum_value
         #
-        #   unless @__enum_value_state == enum_value
-        #     @__enum_value_state =
-        #       self.class::STATE.value_attribute_mapping[enum_value].dup ||
-        #       self.class::STATE::VALUE_CLASS.new(enum_value)
-        #     @__enum_value_state.parent = self
-        #     @__enum_value_state.freeze
-        #   end
+        #   return @__enum_value_state if @__enum_value_state == enum_value
         #
-        #   @__enum_value_state
+        #   @__enum_value_state = self.class::STATE.bind_value(enum_value, self)
         # end
         #
         # def skip_state_transitions
@@ -79,15 +80,9 @@ module EnumMachine
           enum_value = @__enum_machine_#{attr}_forced_value || super()
           return unless enum_value
 
-          unless @__enum_value_#{attr} == enum_value
-            @__enum_value_#{attr} =
-              self.class::#{enum_const_name}.value_attribute_mapping[enum_value].dup ||
-              self.class::#{enum_const_name}::VALUE_CLASS.new(enum_value)
-            @__enum_value_#{attr}.parent = self
-            @__enum_value_#{attr}.freeze
-          end
+          return @__enum_value_#{attr} if @__enum_value_#{attr} == enum_value
 
-          @__enum_value_#{attr}
+          @__enum_value_#{attr} = self.class::#{enum_const_name}.bind_value(enum_value, self)
         end
 
         def skip_#{attr}_transitions
