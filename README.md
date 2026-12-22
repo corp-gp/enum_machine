@@ -320,17 +320,22 @@ Optional integration with [dry-types](https://dry-rb.org/gems/dry-types) (add `d
 it is loaded on first use). The type coerces a string to the enum value and rejects everything else.
 
 ```ruby
-class Turn < Dry::Struct
-  attribute :state, AgentDialog::STATE.dry_type
-  attribute :prev_state, AgentDialog::STATE.dry_type(only: %w[created active]).optional
-  attribute :next_state, AgentDialog::STATE.dry_type(except: "created")
+class ProductForm < Dry::Struct
+  attribute :color, Product::COLOR.dry_type
 end
 
-turn = Turn.new(state: "active", prev_state: nil, next_state: "closed")
-turn.state.active?   # => true
-turn.state.human_name
+form = ProductForm.new(color: "red")
+form.color.red? # => true
+form.color.human_name # => "Красный"
 
-Turn.new(state: "unknown", ...) # => Dry::Struct::Error
+ProductForm.new(color: "blue") # => Dry::Struct::Error
+
+# Limit allowed values
+Product::COLOR.dry_type(only: %w[red green])
+Product::COLOR.dry_type(except: "yellow")
+
+# nil is rejected by default, use dry-types `optional` to allow it
+Product::COLOR.dry_type.optional
 ```
 
 If you prefer builders in your types module:
@@ -341,7 +346,7 @@ module Types
   extend EnumMachine::DryTypes
 end
 
-Types.Enum(AgentDialog::STATE, only: %w[created active])
+Types.Enum(Product::COLOR, only: %w[red green])
 ```
 
 ## Benchmarks
