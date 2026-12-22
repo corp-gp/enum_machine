@@ -315,25 +315,25 @@ and dirty tracking. `EnumMachine.enum` is designed for everything else where you
 enum capabilities without an underlying column, and can be plugged into classes via `.enum_decorator`.
 
 ## Benchmarks
-[test/performance.rb](../master/test/performance.rb)
+[test/performance.rb](../master/test/performance.rb) (Ruby 4.0.10, ActiveRecord 8.1.4.1, `aasm` 6.0.0, `state_machines` 0.306.0, `state_machines-activerecord` 0.305.0)
 
-| Gem            | Method                                                            |                                |
-| :---           |                                                              ---: | :---                           |
-| enum_machine   | order.state.forming?                                              |  894921.3 i/s                  |
-| state_machines | order.forming?                                                    |  189901.8 i/s - 4.71x  slower  |
-| aasm           | order.forming?                                                    |  127073.7 i/s - 7.04x  slower  |
-|                |                                                                   |                                |
-| enum_machine   | order.state.can_closed?                                           |  473150.4 i/s                  |
-| aasm           | order.may_to_closed?                                              |   24459.1 i/s - 19.34x  slower |
-| state_machines | order.can_to_closed?                                              |   12136.8 i/s - 38.98x  slower |
-|                |                                                                   |                                |
-| enum_machine   | Order::STATE.values                                               | 6353820.4 i/s                  |
-| aasm           | Order.aasm(:state).states.map(&:name)                             |  131390.5 i/s - 48.36x  slower |
-| state_machines | Order.state_machines[:state].states.map(&:value)                  |  108449.7 i/s - 58.59x  slower |
-|                |                                                                   |                                |
-| enum_machine   | order.state = "forming" and order.valid?                          |   13873.4 i/s                  |
-| state_machines | order.state_event = "to_forming" and order.valid?                 |   6173.6 i/s - 2.25x  slower   |
-| aasm           | order.to_forming                                                  |   3095.9 i/s - 4.48x  slower   |
+| Gem            | Method                                                            |                                 |
+| :---           |                                                              ---: | :---                            |
+| enum_machine   | order.state.forming?                                              |  4863220.0 i/s                  |
+| state_machines | order.forming?                                                    |   879099.8 i/s - 5.53x  slower  |
+| aasm           | order.forming?                                                    |   543424.9 i/s - 8.95x  slower  |
+|                |                                                                   |                                 |
+| enum_machine   | order.state.can_closed?                                           |  2728621.4 i/s                  |
+| aasm           | order.may_to_closed?                                              |   107894.0 i/s - 25.29x  slower |
+| state_machines | order.can_to_closed?                                              |     4199.8 i/s - 649.71x slower |
+|                |                                                                   |                                 |
+| enum_machine   | Order::STATE.values                                               | 27336502.6 i/s                  |
+| aasm           | Order.aasm(:state).states.map(&:name)                             |   502616.1 i/s - 54.39x  slower |
+| state_machines | Order.state_machines[:state].states.map(&:value)                  |   496562.2 i/s - 55.05x  slower |
+|                |                                                                   |                                 |
+| enum_machine   | order.state = "forming" and order.valid?                          |   112846.3 i/s                  |
+| state_machines | order.state_event = "to_forming" and order.valid?                 |    13018.9 i/s - 8.67x  slower  |
+| aasm           | order.to_forming                                                  |    10872.2 i/s - 10.38x  slower |
 
 
 ## License

@@ -5,14 +5,12 @@ require "bundler/inline"
 gemfile(true) do
   source "https://rubygems.org"
 
-  git_source(:github) { |repo| "https://github.com/#{repo}.git" }
-
-  gem "rails", "~> 7.0"
+  gem "activerecord"
   gem "sqlite3"
-  gem "state_machines", github: "state-machines/state_machines"
-  gem "state_machines-activerecord", github: "state-machines/state_machines-activerecord"
-  gem "aasm", github: "aasm/aasm"
-  gem "enum_machine", github: "corp-gp/enum_machine"
+  gem "state_machines"
+  gem "state_machines-activerecord"
+  gem "aasm"
+  gem "enum_machine", path: File.expand_path("..", __dir__)
   gem "benchmark-ips"
 end
 

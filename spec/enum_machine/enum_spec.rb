@@ -10,6 +10,8 @@ RSpec.describe EnumMachine, ".enum" do
   let(:color) { described_class.enum(%w[red green], i18n_scope: "test_model.color", value_decorator: StandaloneDecorator) }
 
   it { expect(color.values).to eq %w[red green] }
+  it { expect(color.values).to be_frozen }
+  it { expect(color.values).to equal color.values }
   it { expect(color::RED).to eq "red" }
   it { expect(color::RED.red?).to be true }
   it { expect(color::RED.green?).to be false }
