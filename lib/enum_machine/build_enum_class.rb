@@ -64,15 +64,26 @@ module EnumMachine
     def self.build_enum_decorator(enum_class, attr)
       enum_const_name = attr.to_s.upcase
 
-      define_methods =
-        Module.new do
-          define_method(attr) do
-            enum_value = super()
-            return unless enum_value
+      define_methods = Module.new
+      define_methods.class_eval <<-RUBY, __FILE__, __LINE__ + 1
+        # def state
+        #   enum_value = super()
+        #   return unless enum_value
+        #
+        #   return @__enum_value_state if @__enum_value_state == enum_value
+        #
+        #   @__enum_value_state = self.class::STATE.value_attribute_mapping.fetch(enum_value)
+        # end
 
-            enum_class.value_attribute_mapping.fetch(enum_value)
-          end
+        def #{attr}
+          enum_value = super()
+          return unless enum_value
+
+          return @__enum_value_#{attr} if @__enum_value_#{attr} == enum_value
+
+          @__enum_value_#{attr} = self.class::#{enum_const_name}.value_attribute_mapping.fetch(enum_value)
         end
+      RUBY
 
       Module.new do
         define_singleton_method(:included) do |decorating_class|

@@ -47,15 +47,13 @@ module EnumMachine
         #   enum_value = @__enum_machine_state_forced_value || super()
         #   return unless enum_value
         #
-        #   unless @__enum_value_state == enum_value
-        #     @__enum_value_state =
-        #       self.class::STATE.value_attribute_mapping[enum_value].dup ||
-        #       self.class::STATE::VALUE_CLASS.new(enum_value)
-        #     @__enum_value_state.parent = self
-        #     @__enum_value_state.freeze
-        #   end
+        #   return @__enum_value_state if @__enum_value_state == enum_value
         #
-        #   @__enum_value_state
+        #   @__enum_value_state =
+        #     self.class::STATE.value_attribute_mapping[enum_value].dup ||
+        #     self.class::STATE::VALUE_CLASS.new(enum_value)
+        #   @__enum_value_state.parent = self
+        #   @__enum_value_state.freeze
         # end
         #
         # def skip_state_transitions
@@ -79,15 +77,13 @@ module EnumMachine
           enum_value = @__enum_machine_#{attr}_forced_value || super()
           return unless enum_value
 
-          unless @__enum_value_#{attr} == enum_value
-            @__enum_value_#{attr} =
-              self.class::#{enum_const_name}.value_attribute_mapping[enum_value].dup ||
-              self.class::#{enum_const_name}::VALUE_CLASS.new(enum_value)
-            @__enum_value_#{attr}.parent = self
-            @__enum_value_#{attr}.freeze
-          end
+          return @__enum_value_#{attr} if @__enum_value_#{attr} == enum_value
 
-          @__enum_value_#{attr}
+          @__enum_value_#{attr} =
+            self.class::#{enum_const_name}.value_attribute_mapping[enum_value].dup ||
+            self.class::#{enum_const_name}::VALUE_CLASS.new(enum_value)
+          @__enum_value_#{attr}.parent = self
+          @__enum_value_#{attr}.freeze
         end
 
         def skip_#{attr}_transitions
