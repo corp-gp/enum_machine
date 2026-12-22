@@ -9,6 +9,9 @@ require_relative "enum_machine/build_enum_class"
 require_relative "enum_machine/machine"
 
 module EnumMachine
+  # dry-types is optional: the integration is loaded on first use
+  autoload :DryTypes, "enum_machine/dry_types"
+
   class Error < StandardError; end
 
   class InvalidTransition < Error

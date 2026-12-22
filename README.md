@@ -314,6 +314,36 @@ In `ActiveRecord` models, `enum_machine :attribute` relies on a database column 
 and dirty tracking. `EnumMachine.enum` is designed for everything else where you still want
 enum capabilities without an underlying column, and can be plugged into classes via `.enum_decorator`.
 
+### dry-types
+
+Optional integration with [dry-types](https://dry-rb.org/gems/dry-types) (add `dry-types` to your Gemfile,
+it is loaded on first use). The type coerces a string to the enum value and rejects everything else.
+
+```ruby
+class Turn < Dry::Struct
+  attribute :state, AgentDialog::STATE.dry_type
+  attribute :prev_state, AgentDialog::STATE.dry_type(only: %w[created active]).optional
+  attribute :next_state, AgentDialog::STATE.dry_type(except: "created")
+end
+
+turn = Turn.new(state: "active", prev_state: nil, next_state: "closed")
+turn.state.active?   # => true
+turn.state.human_name
+
+Turn.new(state: "unknown", ...) # => Dry::Struct::Error
+```
+
+If you prefer builders in your types module:
+
+```ruby
+module Types
+  include Dry::Types()
+  extend EnumMachine::DryTypes
+end
+
+Types.Enum(AgentDialog::STATE, only: %w[created active])
+```
+
 ## Benchmarks
 [test/performance.rb](../master/test/performance.rb)
 
