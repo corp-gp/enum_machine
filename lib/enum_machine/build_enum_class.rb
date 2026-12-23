@@ -20,6 +20,11 @@ module EnumMachine
           @enum_decorator ||= BuildEnumClass.build_enum_decorator(self, Inflector.underscore(Inflector.demodulize(name)))
         end
 
+        # dry-types type for the enum, see EnumMachine::DryTypes
+        define_singleton_method(:dry_type) do |only: nil, except: nil|
+          DryTypes.build(self, only: only, except: except)
+        end
+
         if i18n_scope
           def self.values_for_form(specific_values = nil)
             (specific_values || values).map { |v| [human_name_for(v), v] }

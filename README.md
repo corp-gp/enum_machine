@@ -314,6 +314,30 @@ In `ActiveRecord` models, `enum_machine :attribute` relies on a database column 
 and dirty tracking. `EnumMachine.enum` is designed for everything else where you still want
 enum capabilities without an underlying column, and can be plugged into classes via `.enum_decorator`.
 
+### dry-types
+
+Optional integration with [dry-types](https://dry-rb.org/gems/dry-types) (add `dry-types` to your Gemfile,
+it is loaded on first use). The type coerces a string to the enum value and rejects everything else.
+
+```ruby
+class ProductForm < Dry::Struct
+  attribute :color, Product::COLOR.dry_type
+end
+
+form = ProductForm.new(color: "red")
+form.color.red? # => true
+form.color.human_name # => "Красный"
+
+ProductForm.new(color: "blue") # => Dry::Struct::Error
+
+# Limit allowed values
+Product::COLOR.dry_type(only: %w[red green])
+Product::COLOR.dry_type(except: "yellow")
+
+# nil is rejected by default, use dry-types `optional` to allow it
+Product::COLOR.dry_type.optional
+```
+
 ## Benchmarks
 [test/performance.rb](../master/test/performance.rb) (Ruby 4.0.10, ActiveRecord 8.1.4.1, `aasm` 6.0.0, `state_machines` 0.306.0, `state_machines-activerecord` 0.305.0)
 
