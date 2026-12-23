@@ -165,6 +165,11 @@ RSpec.describe "DriverSimpleClass" do
       obj_dup.name = "copy"
       expect(obj_dup.state.label).to eq("choice copy")
       expect(obj.state.label).to eq("choice order")
+
+      obj_clone = obj.clone
+      obj_clone.name = "cloned"
+      expect(obj_clone.state.label).to eq("choice cloned")
+      expect(obj.state.label).to eq("choice order")
     end
   end
 

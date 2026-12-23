@@ -19,11 +19,10 @@ module EnumMachine
               klass.enum_machine(attr, enum_values, i18n_scope: i18n_scope, value_decorator: value_decorator)
             else
               enum_class = EnumMachine.enum(enum_values, i18n_scope: i18n_scope, value_decorator: value_decorator)
-              enum_decorator = BuildEnumClass.build_enum_decorator(enum_class, attr)
-              enum_class.define_singleton_method(:enum_decorator) { enum_decorator }
+              define_methods = BuildEnumDecorator.call(attr, strict_enum_value: true)
 
-              klass.include(enum_decorator)
-              enum_decorator
+              klass.prepend(define_methods)
+              klass.const_set(attr.to_s.upcase, enum_class)
             end
           end
         end

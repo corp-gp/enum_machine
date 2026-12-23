@@ -22,7 +22,6 @@ RSpec.describe EnumMachine, ".enum" do
   it { expect(color["blue"]).to be_nil }
   it { expect(color[:blue]).to be_nil }
   it { expect(color::RED.hex).to eq "#ff0000" }
-  it { expect { color::RED.record }.to raise_error(EnumMachine::Error) }
   it { expect(color::RED.human_name).to eq "Красный" }
   it { expect(color.human_name_for("red")).to eq "Красный" }
   it { expect(color.values_for_form).to eq [%w[Красный red], %w[green green]] }

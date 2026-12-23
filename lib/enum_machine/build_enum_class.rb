@@ -2,7 +2,7 @@
 
 module EnumMachine
   module BuildEnumClass
-    def self.call(enum_values:, i18n_scope:, value_class:, machine: nil)
+    def self.call(enum_values:, i18n_scope:, value_class:, strict_enum_value:, machine: nil)
       aliases = machine&.instance_variable_get(:@aliases) || {}
 
       Class.new do
@@ -17,7 +17,20 @@ module EnumMachine
         define_singleton_method(:[]) { |enum_value| value_attribute_mapping[enum_value.to_s] }
 
         define_singleton_method(:enum_decorator) do
-          @enum_decorator ||= BuildEnumClass.build_enum_decorator(self, Inflector.underscore(Inflector.demodulize(name)))
+          return @enum_decorator if @enum_decorator
+
+          enum_class = self
+          attr = Inflector.underscore(Inflector.demodulize(name))
+          enum_const_name = attr.upcase
+          define_methods = BuildEnumDecorator.call(attr, strict_enum_value: strict_enum_value)
+
+          @enum_decorator =
+            Module.new do
+              define_singleton_method(:included) do |decorating_class|
+                decorating_class.prepend define_methods
+                decorating_class.const_set enum_const_name, enum_class
+              end
+            end
         end
 
         # dry-types type for the enum, see EnumMachine::DryTypes
@@ -62,62 +75,6 @@ module EnumMachine
           return super unless name_s.include?("__")
 
           const_set name_s, name_s.split("__").map { |i| const_get(i) }.freeze
-        end
-      end
-    end
-
-    def self.build_enum_decorator(enum_class, attr)
-      enum_const_name = attr.to_s.upcase
-
-      define_methods = Module.new
-      define_methods.class_eval <<-RUBY, __FILE__, __LINE__ + 1
-        # def state
-        #   enum_value = super()
-        #   return unless enum_value
-        #
-        #   return @__enum_value_state if @__enum_value_state == enum_value
-        #
-        #   @__enum_value_state = self.class::STATE.value_attribute_mapping.fetch(enum_value).dup
-        #   @__enum_value_state.record = self
-        #   @__enum_value_state.freeze
-        # end
-        #
-        # def initialize_dup(other)
-        #   @__enum_value_state = nil
-        #   super
-        # end
-        #
-        # def initialize_clone(other, ...)
-        #   @__enum_value_state = nil
-        #   super
-        # end
-
-        def #{attr}
-          enum_value = super()
-          return unless enum_value
-
-          return @__enum_value_#{attr} if @__enum_value_#{attr} == enum_value
-
-          @__enum_value_#{attr} = self.class::#{enum_const_name}.value_attribute_mapping.fetch(enum_value).dup
-          @__enum_value_#{attr}.record = self
-          @__enum_value_#{attr}.freeze
-        end
-
-        def initialize_dup(other)
-          @__enum_value_#{attr} = nil
-          super
-        end
-
-        def initialize_clone(other, ...)
-          @__enum_value_#{attr} = nil
-          super
-        end
-      RUBY
-
-      Module.new do
-        define_singleton_method(:included) do |decorating_class|
-          decorating_class.prepend define_methods
-          decorating_class.const_set enum_const_name, enum_class
         end
       end
     end

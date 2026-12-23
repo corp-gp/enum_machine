@@ -12,13 +12,7 @@ module EnumMachine
         define_method(:enum_values) { enum_values }
         private :enum_values, :machine
 
-        attr_writer :record
-
-        def record
-          return @record if @record
-
-          raise EnumMachine::Error, "Enum value #{inspect} is not bound to a record"
-        end
+        attr_accessor :record
 
         def marshal_dump
           [to_s, @record]

@@ -12,11 +12,29 @@ module EnumMachine
       machine.instance_eval(&block) if block
 
       value_class = BuildValueClass.call(enum_values: enum_values, i18n_scope: i18n_scope, machine: machine, value_decorator: value_decorator)
-      enum_class = BuildEnumClass.call(enum_values: enum_values, i18n_scope: i18n_scope, machine: machine, value_class: value_class)
+      enum_class = BuildEnumClass.call(
+        enum_values:       enum_values,
+        i18n_scope:        i18n_scope,
+        machine:           machine,
+        value_class:       value_class,
+        strict_enum_value: false,
+      )
 
       value_class.extend(AttributePersistenceMethods[attr, enum_values])
 
       if machine.transitions?
+        forced_value_module = Module.new
+        forced_value_module.class_eval <<-RUBY, __FILE__, __LINE__ + 1
+          # def state
+          #   @__enum_machine_state_forced_value || super()
+          # end
+
+          def #{attr}
+            @__enum_machine_#{attr}_forced_value || super()
+          end
+        RUBY
+        klass.prepend(forced_value_module)
+
         klass.class_eval <<-RUBY, __FILE__, __LINE__ + 1 # rubocop:disable Style/DocumentDynamicEvalDefinition
           before_save :__enum_machine_#{attr}_before_save
           after_save :__enum_machine_#{attr}_after_save
@@ -41,50 +59,14 @@ module EnumMachine
         RUBY
       end
 
-      define_methods = Module.new
+      define_methods = BuildEnumDecorator.call(attr, strict_enum_value: false)
       define_methods.class_eval <<-RUBY, __FILE__, __LINE__ + 1
-        # def state
-        #   enum_value = @__enum_machine_state_forced_value || super()
-        #   return unless enum_value
-        #
-        #   return @__enum_value_state if @__enum_value_state == enum_value
-        #
-        #   @__enum_value_state =
-        #     self.class::STATE.value_attribute_mapping[enum_value].dup ||
-        #     self.class::STATE::VALUE_CLASS.new(enum_value)
-        #   @__enum_value_state.record = self
-        #   @__enum_value_state.freeze
-        # end
-        #
         # def skip_state_transitions
         #   @__enum_machine_state_skip_transitions = true
         #   yield
         # ensure
         #   @__enum_machine_state_skip_transitions = false
         # end
-        #
-        # def initialize_dup(other)
-        #   @__enum_value_state = nil
-        #   super
-        # end
-        #
-        # def initialize_clone(other, ...)
-        #   @__enum_value_state = nil
-        #   super
-        # end
-
-        def #{attr}
-          enum_value = @__enum_machine_#{attr}_forced_value || super()
-          return unless enum_value
-
-          return @__enum_value_#{attr} if @__enum_value_#{attr} == enum_value
-
-          @__enum_value_#{attr} =
-            self.class::#{enum_const_name}.value_attribute_mapping[enum_value].dup ||
-            self.class::#{enum_const_name}::VALUE_CLASS.new(enum_value)
-          @__enum_value_#{attr}.record = self
-          @__enum_value_#{attr}.freeze
-        end
 
         def skip_#{attr}_transitions
           @__enum_machine_#{attr}_skip_transitions = true
@@ -92,30 +74,10 @@ module EnumMachine
         ensure
           @__enum_machine_#{attr}_skip_transitions = false
         end
-
-        def initialize_dup(other)
-          @__enum_value_#{attr} = nil
-          super
-        end
-
-        def initialize_clone(other, ...)
-          @__enum_value_#{attr} = nil
-          super
-        end
       RUBY
 
-      enum_decorator =
-        Module.new do
-          define_singleton_method(:included) do |decorating_class|
-            decorating_class.prepend define_methods
-            decorating_class.const_set enum_const_name, enum_class
-          end
-        end
-      enum_class.define_singleton_method(:enum_decorator) { enum_decorator }
-
-      klass.include(enum_decorator)
-
-      enum_decorator
+      klass.prepend(define_methods)
+      klass.const_set(enum_const_name, enum_class)
     end
   end
 end
