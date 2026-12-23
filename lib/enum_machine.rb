@@ -5,6 +5,7 @@ require_relative "enum_machine/inflector"
 require_relative "enum_machine/driver_simple_class"
 require_relative "enum_machine/build_value_class"
 require_relative "enum_machine/attribute_persistence_methods"
+require_relative "enum_machine/build_enum_decorator"
 require_relative "enum_machine/build_enum_class"
 require_relative "enum_machine/machine"
 
@@ -39,7 +40,7 @@ module EnumMachine
   #   COLOR::RED.red? # => true
   def self.enum(enum_values, i18n_scope: nil, value_decorator: nil)
     value_class = BuildValueClass.call(enum_values: enum_values, i18n_scope: i18n_scope, value_decorator: value_decorator)
-    BuildEnumClass.call(enum_values: enum_values, i18n_scope: i18n_scope, value_class: value_class)
+    BuildEnumClass.call(enum_values: enum_values, i18n_scope: i18n_scope, value_class: value_class, strict_enum_value: true)
   end
 end
 

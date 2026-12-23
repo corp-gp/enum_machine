@@ -12,14 +12,16 @@ module EnumMachine
         define_method(:enum_values) { enum_values }
         private :enum_values, :machine
 
+        attr_accessor :owner
+
         def marshal_dump
-          [to_s, @parent]
+          [to_s, @owner]
         end
 
         def marshal_load(data)
-          dump_str, parent = data
+          dump_str, owner = data
           replace(dump_str)
-          @parent = parent if parent
+          @owner = owner if owner
           freeze
         end
 

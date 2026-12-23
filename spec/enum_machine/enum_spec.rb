@@ -55,6 +55,7 @@ RSpec.describe EnumMachine, ".enum" do
       expect(item.color).to be_red
       expect(item.color).not_to be_green
       expect(item.color.hex).to eq "#ff0000"
+      expect(item.color.owner).to equal(item)
       expect(item.color.human_name).to eq "Красный"
       expect(DecoratedClass::COLOR::RED).to eq "red"
     end
@@ -70,6 +71,7 @@ RSpec.describe EnumMachine, ".enum" do
       record = DecoratedModel.create!(color: "red")
       expect(record.color).to be_red
       expect(record.color.hex).to eq "#ff0000"
+      expect(record.color.owner).to equal(record)
       expect(DecoratedModel::COLOR::RED).to eq "red"
     end
   end
