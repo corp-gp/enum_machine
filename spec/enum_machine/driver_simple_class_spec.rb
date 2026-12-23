@@ -16,7 +16,7 @@ module ValueDecorator
   end
 
   def label
-    "#{self} #{record.name}"
+    "#{self} #{owner.name}"
   end
 end
 
@@ -157,7 +157,7 @@ RSpec.describe "DriverSimpleClass" do
       expect(decorated_item.state.am_i_choice?).to be(true)
     end
 
-    it "exposes record inside value_decorator" do
+    it "exposes owner inside value_decorator" do
       obj = TestClassWithDecorator.new("choice", "order")
       expect(obj.state.label).to eq("choice order")
 

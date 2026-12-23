@@ -111,7 +111,7 @@ product.state.forming? # => true
 
 ### Value decorator
 
-You can extend value object with decorator. Inside decorator methods, the `record` method returns the owner object (ActiveRecord model, plain Ruby class, or a class with `enum_decorator`).
+You can extend value object with decorator. Inside decorator methods, the `owner` method returns the owner object (ActiveRecord model, plain Ruby class, or a class with `enum_decorator`).
 
 ```ruby
 # Value classes nested from base class
@@ -124,7 +124,7 @@ module ColorDecorator
   end
 
   def label
-    "#{self} #{record.name}"
+    "#{self} #{owner.name}"
   end
 end
 

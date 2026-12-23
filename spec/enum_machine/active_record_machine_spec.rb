@@ -187,7 +187,7 @@ RSpec.describe "DriverActiveRecord", :ar do
     m.state # init cached enum value
     m_dup = m.dup
 
-    expect(m_dup.state.record).to eq m_dup
+    expect(m_dup.state.owner).to eq m_dup
 
     m_dup.skip_state_transitions { m_dup.state.to_approved! }
 
@@ -200,7 +200,7 @@ RSpec.describe "DriverActiveRecord", :ar do
     m.state # init cached enum value
     m_clone = m.clone
 
-    expect(m_clone.state.record).to equal(m_clone)
-    expect(m.state.record).to equal(m)
+    expect(m_clone.state.owner).to equal(m_clone)
+    expect(m.state.owner).to equal(m)
   end
 end

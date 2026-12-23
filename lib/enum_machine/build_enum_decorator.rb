@@ -20,7 +20,7 @@ module EnumMachine
           #       self.class::STATE.value_attribute_mapping[enum_value].dup ||
           #         self.class::STATE::VALUE_CLASS.new(enum_value)
           #     end
-          #   @__enum_value_state.record = self
+          #   @__enum_value_state.owner = self
           #   @__enum_value_state.freeze
           # end
           #
@@ -47,7 +47,7 @@ module EnumMachine
                 self.class::#{enum_const_name}.value_attribute_mapping[enum_value].dup ||
                   self.class::#{enum_const_name}::VALUE_CLASS.new(enum_value)
               end
-            @__enum_value_#{attr}.record = self
+            @__enum_value_#{attr}.owner = self
             @__enum_value_#{attr}.freeze
           end
 

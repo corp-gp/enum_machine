@@ -10,11 +10,11 @@ module EnumMachine
 
             klass.class_eval <<-RUBY, __FILE__, __LINE__ + 1
               # def to_created!
-              #   record.update!('state' => 'created')
+              #   owner.update!('state' => 'created')
               # end
 
               def to_#{enum_name}!
-                record.update!('#{attr}' => '#{enum_value}')
+                owner.update!('#{attr}' => '#{enum_value}')
               end
             RUBY
           end

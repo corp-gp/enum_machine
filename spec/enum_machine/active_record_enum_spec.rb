@@ -100,7 +100,7 @@ RSpec.describe "DriverActiveRecord", :ar do
         end
 
         def label
-          "#{self} #{record.color}"
+          "#{self} #{owner.color}"
         end
       end
     end
@@ -134,7 +134,7 @@ RSpec.describe "DriverActiveRecord", :ar do
       expect(included_model.new(state: "in_delivery").state.am_i_choice?).to be(false)
     end
 
-    it "exposes record inside value_decorator" do
+    it "exposes owner inside value_decorator" do
       m = model_with_decorator.new(state: "choice", color: "red")
       expect(m.state.label).to eq("choice red")
     end
@@ -228,7 +228,7 @@ RSpec.describe "DriverActiveRecord", :ar do
     unserialized_m = Marshal.load(Marshal.dump(m))
 
     expect(unserialized_m.state).to be_frozen
-    expect(unserialized_m.state.record).to equal(unserialized_m)
+    expect(unserialized_m.state.owner).to equal(unserialized_m)
   end
 
   it "serialize value" do
@@ -241,14 +241,14 @@ RSpec.describe "DriverActiveRecord", :ar do
     expect(value_after_serialize).to be_frozen
   end
 
-  it "keeps bound enum value frozen and preserves record after Marshal.load" do
+  it "keeps bound enum value frozen and preserves owner after Marshal.load" do
     stub_const("TestModelSerializeValue", model)
     m = TestModelSerializeValue.create(state: "choice")
     value_after_serialize = Marshal.load(Marshal.dump(m.state))
 
     expect(value_after_serialize).to eq("choice")
     expect(value_after_serialize).to be_frozen
-    expect(value_after_serialize.record).to eq(m)
+    expect(value_after_serialize.owner).to eq(m)
   end
 
   it "returns state value by []" do
