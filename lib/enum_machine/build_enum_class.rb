@@ -14,11 +14,6 @@ module EnumMachine
 
         value_attribute_mapping = values.to_h { [_1.to_s, _1] }.freeze
         define_singleton_method(:value_attribute_mapping) { value_attribute_mapping }
-        define_singleton_method(:bind_value) do |enum_value, record|
-          value = value_attribute_mapping.fetch(enum_value).dup
-          value.record = record
-          value.freeze
-        end
         define_singleton_method(:[]) { |enum_value| value_attribute_mapping[enum_value.to_s] }
 
         define_singleton_method(:enum_decorator) do
@@ -82,7 +77,9 @@ module EnumMachine
         #
         #   return @__enum_value_state if @__enum_value_state == enum_value
         #
-        #   @__enum_value_state = self.class::STATE.bind_value(enum_value, self)
+        #   @__enum_value_state = self.class::STATE.value_attribute_mapping.fetch(enum_value).dup
+        #   @__enum_value_state.record = self
+        #   @__enum_value_state.freeze
         # end
         #
         # def initialize_dup(other)
@@ -101,7 +98,9 @@ module EnumMachine
 
           return @__enum_value_#{attr} if @__enum_value_#{attr} == enum_value
 
-          @__enum_value_#{attr} = self.class::#{enum_const_name}.bind_value(enum_value, self)
+          @__enum_value_#{attr} = self.class::#{enum_const_name}.value_attribute_mapping.fetch(enum_value).dup
+          @__enum_value_#{attr}.record = self
+          @__enum_value_#{attr}.freeze
         end
 
         def initialize_dup(other)
