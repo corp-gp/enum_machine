@@ -347,6 +347,8 @@ Product::COLOR.dry_type.optional
 ## Benchmarks
 [test/performance.rb](../master/test/performance.rb) (Ruby 4.0.10, ActiveRecord 8.1.4.1, `aasm` 6.0.0, `state_machines` 0.306.0, `state_machines-activerecord` 0.305.0)
 
+### ActiveRecord
+
 | Gem            | Method                                                            |                                 |
 | :---           |                                                              ---: | :---                            |
 | enum_machine   | order.state.forming?                                              |  4863220.0 i/s                  |
@@ -364,6 +366,18 @@ Product::COLOR.dry_type.optional
 | enum_machine   | order.state = "forming" and order.valid?                          |   112846.3 i/s                  |
 | state_machines | order.state_event = "to_forming" and order.valid?                 |    13018.9 i/s - 8.67x  slower  |
 | aasm           | order.to_forming                                                  |    10872.2 i/s - 10.38x  slower |
+
+### Plain Ruby class (PORO, without state machine)
+
+| Gem            | Method                                                            |                                 |
+| :---           |                                                              ---: | :---                            |
+| enum_machine   | order.state.forming?                                              |  9432908.9 i/s                  |
+| state_machines | order.forming?                                                    |  1136220.6 i/s - 8.30x  slower  |
+| aasm           | order.forming?                                                    |   823429.4 i/s - 11.46x  slower |
+|                |                                                                   |                                 |
+| enum_machine   | Order::STATE.values                                               | 26715501.9 i/s                  |
+| aasm           | Order.aasm(:state).states.map(&:name)                             |   566586.2 i/s - 47.15x  slower |
+| state_machines | Order.state_machines[:state].states.map(&:value)                  |   483777.6 i/s - 55.22x  slower |
 
 
 ## License
