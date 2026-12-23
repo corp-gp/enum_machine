@@ -27,15 +27,16 @@ ActiveRecord::Schema.define do
   end
 end
 
+STATES = %w[
+  forming confirmed ready_for_collecting collecting collected packed wait_shipment back_picking cancelled shipped
+  delivered_to_office delivered_to_courier_city part_obtain obtain overdue rejection closed returned merged searched lost
+].freeze
 STATES_IN_TRANSIT = %w[shipped delivered_to_office delivered_to_courier_city].freeze
 
 class OrderEnumMachine < ActiveRecord::Base
   self.table_name = :orders
 
-  enum_machine :state, %w[
-    forming confirmed ready_for_collecting collecting collected packed wait_shipment back_picking cancelled shipped
-    delivered_to_office delivered_to_courier_city part_obtain obtain overdue rejection closed returned merged searched lost
-  ] do
+  enum_machine :state, STATES do
     transitions(
       [nil] | %w[confirmed ready_for_collecting]                                                  => "forming",
       [nil] | %w[forming confirmed]                                                               => "ready_for_collecting",
@@ -267,6 +268,8 @@ order_enum_machine   = OrderEnumMachine.create!(order_attrs)
 order_state_machines = OrderStateMachines.create!(order_attrs)
 order_aasm           = OrderAasm.create!(order_attrs)
 
+puts "=== ActiveRecord ==="
+
 Benchmark.ips(quiet: true) do |x|
   x.report(pp_title("enum_machine", "order.state.can_closed?")) do
     order_enum_machine.state.can_closed?
@@ -329,6 +332,78 @@ Benchmark.ips(quiet: true) do |x|
   x.report(pp_title("aasm", "order.to_forming")) do
     order = order_aasm.dup
     order.to_forming
+  end
+
+  x.compare!
+end
+
+class SimpleOrderEnumMachine
+  attr_accessor :state
+
+  include EnumMachine[state: { enum: STATES }]
+
+  def initialize(state = nil)
+    @state = state
+  end
+end
+
+class SimpleOrderAasm
+  include AASM
+
+  aasm :state do
+    state :default, initial: true
+    STATES.each { |s| state s.to_sym }
+  end
+
+  def initialize(state = nil)
+    aasm(:state).current_state = state.to_sym if state
+  end
+end
+
+class SimpleOrderStateMachines
+  state_machine :state, initial: nil do
+    STATES.each { |s| state s }
+  end
+
+  def initialize(state = nil)
+    super()
+    self.state = state if state
+  end
+end
+
+simple_order_enum_machine   = SimpleOrderEnumMachine.new("confirmed")
+simple_order_state_machines = SimpleOrderStateMachines.new("confirmed")
+simple_order_aasm           = SimpleOrderAasm.new(:confirmed)
+
+puts "=== Plain Ruby class (PORO) ==="
+
+Benchmark.ips(quiet: true) do |x|
+  x.report(pp_title("enum_machine", "order.state.forming?")) do
+    simple_order_enum_machine.state.forming?
+  end
+
+  x.report(pp_title("state_machines", "order.forming?")) do
+    simple_order_state_machines.forming?
+  end
+
+  x.report(pp_title("aasm", "order.forming?")) do
+    simple_order_aasm.forming?
+  end
+
+  x.compare!
+end
+
+Benchmark.ips(quiet: true) do |x|
+  x.report(pp_title("enum_machine", "Order::STATE.values")) do
+    SimpleOrderEnumMachine::STATE.values
+  end
+
+  x.report(pp_title("state_machines", "Order.state_machines[:state].states.map(&:value)")) do
+    SimpleOrderStateMachines.state_machines[:state].states.map(&:value)
+  end
+
+  x.report(pp_title("aasm", "Order.aasm(:state).states.map(&:name)")) do
+    SimpleOrderAasm.aasm(:state).states.map(&:name)
   end
 
   x.compare!
